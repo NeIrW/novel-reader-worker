@@ -758,6 +758,8 @@ async function storeCollection(id, sources) {
 }
 
 async function loadCollection(id) {
+  // 内存优先：合集 JSON 很大，每次请求都读 KV+解析是书源模式变慢的主因
+  if (collectionStore.has(id)) return collectionStore.get(id);
   try {
     const kv = globalThis.__env && globalThis.__env.NOVEL_KV;
     if (kv) {
@@ -765,7 +767,6 @@ async function loadCollection(id) {
       if (raw) { const s = JSON.parse(raw); collectionStore.set(id, s); return s; }
     }
   } catch {}
-  if (collectionStore.has(id)) return collectionStore.get(id);
   try {
     if (typeof caches !== "undefined" && caches.default) {
       const hit = await caches.default.match("https://collection.local/" + id);
