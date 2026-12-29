@@ -17,16 +17,24 @@
 
 ## 部署
 
-### 方式一：控制台粘贴（最简单）
+### 方式一：一键部署（推荐）
+
+[![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/NeIrW/novel-reader-worker)
+
+点按钮登录 Cloudflare，按提示确认即可，仓库会被克隆到你的 GitHub 账号下并自动部署；之后往仓库推新代码会自动重新部署。
+
+也可以在 Cloudflare 控制台手动导入：Workers & Pages → 创建 → 导入仓库（Import a repository），选这个仓库，构建命令留空，部署命令填 `npx wrangler deploy`。
+
+### 方式二：控制台粘贴
 
 1. Cloudflare 控制台 → Workers & Pages → 创建 Worker
 2. 把 `worker.js` 的全部内容粘贴进去，部署
 3. 打开分配的 `*.workers.dev` 地址即可使用
 
-### 方式二：Wrangler
+### 方式三：Wrangler
 
 ```bash
-cp wrangler.example.toml wrangler.toml   # 按需改 name
+# wrangler.toml 已就绪，按需改 name
 npx wrangler deploy
 ```
 
