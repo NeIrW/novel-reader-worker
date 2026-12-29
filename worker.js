@@ -3100,6 +3100,18 @@ function readerPage(ch, token, prefs, history) {
           box.innerHTML=html;
         }catch(e){}
       })();
+
+      // 点击翻页：左上 L 形区域（左侧+顶部）上一页，右下 L 形（右侧+底部）下一页，中间不触发
+      document.addEventListener('click',function(e){
+        if(!document.querySelector('article'))return;
+        if(e.target.closest('a,button,input,select,textarea,details,summary,#drawer,#reader-panel'))return;
+        if(window.getSelection&&String(window.getSelection()))return;
+        var x=e.clientX/window.innerWidth,y=e.clientY/window.innerHeight;
+        var prev=(x<0.25||y<0.18),next=(x>0.75||y>0.82);
+        if(prev&&next){prev=x<0.5;next=!prev;}
+        if(!prev&&!next)return;
+        window.scrollBy({top:(next?1:-1)*window.innerHeight*0.92,behavior:'smooth'});
+      });
       function toggleReaderMenu(force){
         var panel=document.getElementById('reader-panel');
         var open=force!=null?force:!panel.classList.contains('open');
@@ -3378,6 +3390,19 @@ const SOURCE_UI = `
         // 同步拉取延后到空闲时，不挡首屏
         if(accountUser)setTimeout(pullSync,600);
       })();
+
+      // 点击翻页：左上 L 形区域（左侧+顶部）上一页，右下 L 形（右侧+底部）下一页，中间不触发
+      document.addEventListener('click',function(e){
+        if(!document.querySelector('article'))return;
+        if(e.target.closest('a,button,input,select,textarea,details,summary,#drawer,#reader-panel'))return;
+        if(window.getSelection&&String(window.getSelection()))return;
+        var x=e.clientX/window.innerWidth,y=e.clientY/window.innerHeight;
+        var prev=(x<0.25||y<0.18),next=(x>0.75||y>0.82);
+        if(prev&&next){prev=x<0.5;next=!prev;}
+        if(!prev&&!next)return;
+        window.scrollBy({top:(next?1:-1)*window.innerHeight*0.92,behavior:'smooth'});
+      });
+
       function bookmarkKey(b){
         // 书源收藏一本书只留一条，进度随阅读自动更新
         if(b.type==='source')return 'source|'+b.sourceIndex+'|'+(b.bookUrl||'');
