@@ -1,0 +1,9 @@
+name = "novel-reader"
+main = "worker.js"
+compatibility_date = "2025-01-01"
+
+# 可选：账号同步需要绑定 KV，在 Cloudflare 控制台建好命名空间后
+# 把下面三行注释去掉并填你自己的 namespace id，再重新部署
+# [[kv_namespaces]]
+# binding = "NOVEL_KV"
+# id = "<your-kv-namespace-id>"
