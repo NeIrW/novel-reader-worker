@@ -302,6 +302,8 @@ async function fetchRawText(pageUrl, opts) {
     },
     body: opts.body,
     redirect: "follow",
+    signal: typeof AbortSignal !== "undefined" && AbortSignal.timeout
+      ? AbortSignal.timeout(15000) : undefined,
   });
   if (!res.ok) throw new Error(`原站返回 HTTP ${res.status}：${pageUrl}`);
   return decodeResponseText(res, opts.charset);
@@ -3444,10 +3446,21 @@ const SOURCE_UI = `
         }catch(e){}
       }
       async function api(path,body){
-        var res=await fetch(path,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)});
-        var data=await res.json();
-        if(!res.ok)throw new Error(data.error||('HTTP '+res.status));
-        return data;
+        // 25 秒超时 + 自动重试一次：页面闲置久了连接会被浏览器回收，
+        // 不设超时会一直卡在「加载中」
+        for(var attempt=0;attempt<2;attempt++){
+          try{
+            var ctrl=typeof AbortController!=='undefined'?new AbortController():null;
+            var timer=ctrl?setTimeout(function(){ctrl.abort();},25000):null;
+            var res=await fetch(path,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body),signal:ctrl?ctrl.signal:undefined});
+            if(timer)clearTimeout(timer);
+            var data=await res.json();
+            if(!res.ok)throw new Error(data.error||('HTTP '+res.status));
+            return data;
+          }catch(e){
+            if(attempt===1)throw (e&&e.name==='AbortError')?new Error('加载超时，网络或原站太慢，再点一次试试'):e;
+          }
+        }
       }
       function renderSources(){
         var ok=state.sources.filter(function(s){return s.level==='可用';}).length;
